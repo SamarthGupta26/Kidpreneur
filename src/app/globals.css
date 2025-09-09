@@ -1,26 +1,98 @@
 @import "tailwindcss";
+@config "../../tailwind.config.ts";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0B0F14;
+    --foreground: rgba(255, 255, 255, 0.92);
+  }
+
+  * {
+    @apply border-glass-stroke;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Glass morphism base styles */
+  .glass {
+    @apply bg-glass-surface backdrop-blur-glass backdrop-saturate-glass border border-glass-stroke rounded-glass;
+    box-shadow: 
+      0 8px 32px 0 rgba(0, 0, 0, 0.37),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-hover {
+    @apply transition-all duration-200 hover:bg-glass-highlight hover:border-glass-highlight hover:-translate-y-0.5;
+  }
+
+  /* Deprecated gradient-text: intentionally left blank for minimal style */
+  .gradient-text {
+    @apply text-text-primary;
+  }
+
+  /* Gradient border */
+  .gradient-border {
+    @apply relative;
+    background: linear-gradient(#0B0F14, #0B0F14) padding-box,
+                linear-gradient(135deg, #7C3AED, #06B6D4) border-box;
+    border: 1px solid transparent;
+  }
+
+  /* Focus styles */
+  .focus-ring {
+    @apply focus:outline-none focus:ring-2 focus:ring-accent-cyan focus:ring-offset-2 focus:ring-offset-background;
+  }
+
+  /* Loading skeleton */
+  .skeleton {
+    @apply animate-pulse bg-glass-surface rounded-glass;
+  }
+
+  /* Fluid blob background */
+  .blob {
+    @apply absolute rounded-full mix-blend-screen filter blur-3xl opacity-20;
+  }
+}
+
+@layer utilities {
+  /* Custom text balancing */
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Animation delay utilities */
+  .animation-delay-200 {
+    animation-delay: 200ms;
+  }
+  .animation-delay-400 {
+    animation-delay: 400ms;
+  }
+  .animation-delay-600 {
+    animation-delay: 600ms;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
