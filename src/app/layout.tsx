@@ -9,6 +9,7 @@ import "@fontsource/inter/600.css";
 import "./globals.css";
 import { Header } from "@/components/ui/Header";
 import { Footer } from "@/components/ui/Footer";
+import { Analytics } from "@vercel/analytics/react";
 
 export const metadata: Metadata = {
   title: "Kidpreneur - Student Startup Ideas Platform",
@@ -19,6 +20,10 @@ export const metadata: Metadata = {
     title: "Kidpreneur - Student Startup Ideas Platform",
     description: "Showcase your startup ideas and get inspired by fellow students",
     type: "website",
+  },
+  metadataBase: new URL("https://kidpreneur-platform.vercel.app"),
+  alternates: {
+    canonical: "/",
   },
 };
 
@@ -33,6 +38,7 @@ export default function RootLayout({
         <Header />
         {children}
         <Footer />
+        <Analytics />
       </body>
     </html>
   );

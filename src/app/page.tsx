@@ -31,6 +31,7 @@ export default function Home() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [drawerIdea, setDrawerIdea] = useState<Idea | null>(null);
+  const [toast, setToast] = useState<string>("");
 
   // Form state
   const [form, setForm] = useState({
@@ -60,12 +61,19 @@ export default function Home() {
   // Auto-open drawer if URL contains a matching idea hash
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const hash = window.location.hash;
-    if (hash && hash.startsWith("#idea-")) {
-      const id = hash.replace("#idea-", "");
-      const match = ideas.find((i) => i.id === id);
-      if (match) setDrawerIdea(match);
+    function syncFromHash() {
+      const hash = window.location.hash;
+      if (hash && hash.startsWith("#idea-")) {
+        const id = hash.replace("#idea-", "");
+        const match = ideas.find((i) => i.id === id);
+        if (match) setDrawerIdea(match);
+      } else {
+        setDrawerIdea(null);
+      }
     }
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
   }, [ideas]);
 
   useEffect(() => {
@@ -134,6 +142,7 @@ export default function Home() {
       const url = new URL(window.location.href);
       url.hash = `idea-${newIdea.id}`;
       history.replaceState(null, "", url);
+      setToast("Idea submitted");
     } catch {}
   }
 
@@ -324,7 +333,7 @@ export default function Home() {
                         <p>{idea.school}</p>
                       </div>
                       <div className="flex gap-2">
-                        <Button size="sm" variant="ghost" onClick={() => navigator.clipboard.writeText(`${idea.title} — ${idea.problem} / ${idea.solution}`)}>Copy</Button>
+                        <Button size="sm" variant="ghost" onClick={() => { navigator.clipboard.writeText(`${idea.title} — ${idea.problem} / ${idea.solution}`); setToast("Copied text"); }}>Copy</Button>
                         <Button size="sm" variant="ghost" onClick={() => { setDrawerIdea(idea); try { const url = new URL(window.location.href); url.hash = `idea-${idea.id}`; history.replaceState(null, "", url); } catch {} }}>Details</Button>
                       </div>
                     </div>
@@ -380,12 +389,26 @@ export default function Home() {
             )}
             <div className="flex gap-2 pt-2">
               <Button size="sm" onClick={() => { navigator.clipboard.writeText(`${drawerIdea.title} — ${drawerIdea.problem} / ${drawerIdea.solution}`); }}>Copy</Button>
-              <Button size="sm" variant="ghost" onClick={() => { try { navigator.clipboard.writeText(window.location.href); } catch {} }}>Copy link</Button>
+              <Button size="sm" variant="ghost" onClick={() => { try { navigator.clipboard.writeText(window.location.href); setToast("Link copied"); } catch {} }}>Copy link</Button>
               <Button size="sm" variant="ghost" onClick={() => setDrawerIdea(null)}>Close</Button>
             </div>
           </div>
         )}
       </SideDrawer>
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 20, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed bottom-4 left-1/2 -translate-x-1/2 glass px-4 py-2 rounded-pill text-sm"
+            onAnimationComplete={() => { setTimeout(() => setToast(""), 1200); }}
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

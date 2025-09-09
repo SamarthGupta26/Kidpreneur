@@ -69,7 +69,9 @@ export function SideDrawer({ open, title, onClose, children }: SideDrawerProps) 
             role="dialog"
             aria-modal="true"
             aria-label={title}
-            ref={(n) => (drawerRef.current = n as unknown as HTMLDivElement)}
+            ref={(n) => {
+              drawerRef.current = (n as unknown as HTMLDivElement) || null;
+            }}
             onKeyDownCapture={onKeyDownCapture}
           >
             <div className="flex items-start justify-between mb-4">
